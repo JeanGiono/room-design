@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>北歐奶茶風 - 互動式分層施工圖 v0.02 (S24 Ultra 實戰版)</title>
+    <title>北歐奶茶風 - 互動式分層施工圖 v0.03 (S24 Ultra 實戰版)</title>
     <style>
         :root {
             /* 4. 代碼健壯性：導入全局線條變數系統，方便縮放連動與管理 */
@@ -23,12 +23,12 @@
             /* 家具與櫃體色彩 */
             --furn-wood: #e3d1be;
             --furn-wood-dark: #ccb7a1;
-            --furn-sofa: #dfd5c9; 
-            --furn-bed: #fdfcf9;
+            --furn-sofa: #c9ae92; 
+            --furn-bed: #efe0cb;
             --furn-wardrobe: #d9cabd;
             --furn-kitchen: #e6d9ce;
-            --tv-screen: #222222;
-            --tv-frame: #111111;
+            --tv-screen: #55504c;
+            --tv-frame: #7a726a;
 
             /* 機電 MEP 色彩 */
             --mep-beam: #f1c40f;
@@ -51,9 +51,9 @@
             --elec-led: #d35400;       
 
             /* 天花板色彩 */
-            --ceil-28: #ffffff;
-            --ceil-26: #d8c8b8;
-            --ceil-24: #e3dcd5;
+            --ceil-28: #f2e4d0;
+            --ceil-26: #c3a181;
+            --ceil-24: #a98f73;
             
             /* UI 顏色 */
             --primary: #8c7f75;
@@ -64,7 +64,7 @@
             margin: 0; padding: 10px 15px; background-color: #e5dfd8;
             font-family: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
             display: flex; flex-direction: column; 
-            height: 100vh;
+            height: 100dvh;
             box-sizing: border-box;
             overflow: hidden;
             overscroll-behavior-y: contain;
@@ -187,6 +187,31 @@
 
         #layer-global-leaders { display: none; opacity: 0; }
         .mode-all #layer-global-leaders { display: inline; opacity: 1; }
+
+        /* v0.03 優化 */
+        .tabs-wrap{position:relative;flex-shrink:0}
+        .tabs-wrap::before,.tabs-wrap::after{content:'';position:absolute;top:0;bottom:5px;width:36px;z-index:2;pointer-events:none}
+        .tabs-wrap::before{left:0;background:linear-gradient(to right,#e5dfd8,transparent)}
+        .tabs-wrap::after{right:0;background:linear-gradient(to left,#e5dfd8,transparent)}
+        .hint-bar{flex-shrink:0;font-size:12px;color:#6b5d4f;text-align:center;margin-bottom:8px}
+        .rotate-tip{display:none;background:#8c7f75;color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;text-align:center;margin-bottom:8px;flex-shrink:0}
+        @media (orientation:portrait) and (max-width:700px){.rotate-tip{display:block}.header p{display:none}.header h1{font-size:17px}}
+        .legend-wrap{flex-shrink:0}
+        .legend-toggle{width:100%;background:#fff;border:1px solid #ddd;border-radius:8px;padding:6px;font-size:12px;font-weight:bold;color:var(--primary);cursor:pointer;margin-bottom:8px}
+        .legend-container.collapsed{display:none}
+        .zoom-controls{position:absolute;bottom:15px;right:15px;display:flex;gap:6px;align-items:center;z-index:10}
+        .zoom-controls button{background:rgba(255,255,255,.92);border:1px solid #ddd;color:var(--text-main);min-width:40px;height:40px;padding:0 12px;border-radius:20px;font-size:15px;font-weight:bold;box-shadow:0 4px 10px rgba(0,0,0,.1);cursor:pointer}
+        .zoom-pct{background:rgba(255,255,255,.92);border:1px solid #ddd;border-radius:20px;padding:10px 10px;font-size:12px;font-weight:bold;min-width:52px;text-align:center}
+        .btn-reset-view{position:static}
+        .label-text{pointer-events:auto;cursor:pointer}
+        .layer-dimmed .label-text{pointer-events:none}
+        #layer-ceiling:not(.layer-dimmed) .ceil-zone{stroke:#7a6a58;stroke-width:2.5}
+        #layer-furniture:not(.layer-dimmed) rect,#layer-furniture:not(.layer-dimmed) path{stroke:#8c7f75}
+        .detail-panel{position:absolute;left:12px;right:12px;bottom:64px;background:rgba(255,255,255,.97);border:1px solid #d8cbb8;border-radius:12px;padding:12px 14px;z-index:11;box-shadow:0 8px 24px rgba(0,0,0,.15);display:none}
+        .detail-panel.show{display:block}
+        .detail-panel h3{margin:0 24px 4px 0;font-size:15px;color:var(--text-main)}
+        .detail-panel p{margin:0;font-size:13px;color:#6b5d4f}
+        .detail-close{position:absolute;top:6px;right:10px;border:none;background:none;font-size:18px;cursor:pointer;color:#8c7f75}
     </style>
 </head>
 <body>
@@ -196,7 +221,8 @@
         <p>S24 Ultra 實戰級：圖層互鎖與高反差標籤</p>
     </div>
 
-    <div class="tabs-container" id="tabs">
+    <div class="rotate-tip">📱 直式圖面較小，建議轉橫式或展開螢幕查看</div>
+    <div class="tabs-wrap"><div class="tabs-container" id="tabs">
         <button class="tab-btn active" data-layer="all">綜合全圖</button>
         <button class="tab-btn" data-layer="masonry">① 泥作與隔間</button>
         <button class="tab-btn" data-layer="mep">② 水電空調排煙</button>
@@ -204,9 +230,10 @@
         <button class="tab-btn" data-layer="cabinetry">④ 系統櫃(含行李)</button>
         <button class="tab-btn" data-layer="furniture">⑤ 軟裝與家具</button>
         <button class="tab-btn" data-layer="electrical">⑥ 插座與線燈 ⚡</button>
-    </div>
+    </div></div>
+    <div class="hint-bar">操作：單指拖移平移・雙指捏合縮放・雙擊放大／還原・點標籤看明細・按鈕列可橫滑</div>
 
-    <div class="legend-container" id="legend"></div>
+    <div class="legend-wrap"><button class="legend-toggle" id="legend-toggle">圖例 ▾（點按收合）</button><div class="legend-container" id="legend"></div></div>
 
     <div class="canvas-container" id="viewport">
         <div id="workspace">
@@ -593,7 +620,8 @@
 
             </svg>
         </div>
-        <button class="btn-reset-view" onclick="fitToScreen()">🔍 重設視角</button>
+        <div class="detail-panel" id="detail-panel"><button class="detail-close" id="detail-close">✕</button><h3 id="detail-title"></h3><p id="detail-body"></p></div>
+        <div class="zoom-controls"><button id="zoom-out" aria-label="縮小">－</button><span class="zoom-pct" id="zoom-pct">100%</span><button id="zoom-in" aria-label="放大">＋</button><button class="btn-reset-view" id="btn-reset">🔍 重設視角</button></div>
     </div>
 
     <script>
@@ -709,8 +737,28 @@
         let initialTransform = null;
         let lastPanPos = { x: 0, y: 0 };
 
+        let fitScale = null;
+        function clampTransform() {
+            const rect = viewport.getBoundingClientRect();
+            const minScale = fitScale ? fitScale * 0.8 : 0.1;
+            transform.scale = Math.max(minScale, Math.min(transform.scale, 3));
+            const w = 1600 * transform.scale, h = 1050 * transform.scale, keep = 90;
+            transform.x = w <= rect.width ? (rect.width - w) / 2 : Math.max(rect.width - w - keep, Math.min(transform.x, keep));
+            transform.y = h <= rect.height ? (rect.height - h) / 2 : Math.max(rect.height - h - keep, Math.min(transform.y, keep));
+        }
         function applyTransform() {
+            clampTransform();
             workspace.style.transform = `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`;
+            const pct = document.getElementById('zoom-pct');
+            if (pct && fitScale) pct.textContent = Math.round(transform.scale / fitScale * 100) + '%';
+        }
+        function zoomBy(factor) {
+            const rect = viewport.getBoundingClientRect();
+            const cx = rect.width / 2, cy = rect.height / 2;
+            const ns = Math.max((fitScale||0.1) * 0.8, Math.min(transform.scale * factor, 3));
+            transform.x = cx - (cx - transform.x) * (ns / transform.scale);
+            transform.y = cy - (cy - transform.y) * (ns / transform.scale);
+            transform.scale = ns; applyTransform();
         }
 
         function getDistance(p1, p2) {
@@ -725,6 +773,7 @@
         }
 
         viewport.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('.zoom-controls,.detail-panel')) return;
             e.preventDefault();
             activePointers.set(e.pointerId, e);
 
@@ -819,9 +868,35 @@
             const optimalX = (rect.width - scaledWidth) / 2;
             const optimalY = (rect.height - scaledHeight) / 2;
 
+            fitScale = optimalScale;
             transform = { x: optimalX, y: optimalY, scale: optimalScale };
-            applyTransform();
+            workspace.style.transform = `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`;
+            document.getElementById('zoom-pct').textContent = '100%';
         }
+
+        document.getElementById('btn-reset').addEventListener('click', fitToScreen);
+        document.getElementById('zoom-in').addEventListener('click', () => zoomBy(1.3));
+        document.getElementById('zoom-out').addEventListener('click', () => zoomBy(1/1.3));
+        viewport.addEventListener('dblclick', (e) => {
+            if (e.target.closest('.zoom-controls,.detail-panel')) return;
+            if (fitScale && transform.scale > fitScale * 1.2) fitToScreen(); else zoomBy(1.8);
+        });
+        document.getElementById('legend-toggle').addEventListener('click', function() {
+            const c = legendContainer.classList.toggle('collapsed');
+            this.textContent = c ? '圖例 ▸（點按展開）' : '圖例 ▾（點按收合）';
+            setTimeout(fitToScreen, 50);
+        });
+        if (window.innerHeight < 750) document.getElementById('legend-toggle').click();
+        const layerNames = {masonry:'① 泥作與隔間',mep:'② 水電空調排煙',ceiling:'③ 天花板地形',cabinetry:'④ 系統櫃(含行李)',furniture:'⑤ 軟裝與家具',electrical:'⑥ 插座與線燈','global-leaders':'綜合全圖'};
+        svgElement.addEventListener('click', (e) => {
+            const t = e.target.closest('.label-text'); if (!t) return;
+            const g = t.closest('g[id^="layer-"]');
+            const layer = g ? (layerNames[g.id.replace('layer-','')] || g.id) : '';
+            document.getElementById('detail-title').textContent = t.textContent.trim();
+            document.getElementById('detail-body').textContent = '所屬圖層：' + layer + '（明細以圖面標籤文字為準）';
+            document.getElementById('detail-panel').classList.add('show');
+        });
+        document.getElementById('detail-close').addEventListener('click', () => document.getElementById('detail-panel').classList.remove('show'));
 
         window.addEventListener('load', () => {
             setTimeout(fitToScreen, 100);
